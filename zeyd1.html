@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>كويز الرياضيات - زيد المرح</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+
+body {
+  font-family: 'Comic Neue', cursive;
+  background: linear-gradient(to bottom, #a8edea, #fed6e3);
+  text-align: center;
+  padding: 20px;
+  margin: 0;
+  direction: ltr;
+}
+
+#lock-screen {
+  background-color: #fff8dc;
+  padding: 30px;
+  border-radius: 25px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  display: inline-block;
+  max-width: 95%;
+  width: 400px;
+  box-sizing: border-box;
+}
+
+#quiz-container {
+  background-color: #fff8dc;
+  padding: 20px;
+  border-radius: 25px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  display: none;
+  max-width: 95%;
+  width: 550px;
+  text-align: center;
+  position: relative;
+  border: 5px dashed #ffcc00;
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 2rem;
+  color: #ff4500;
+  text-shadow: 2px 2px #ffd700;
+  margin-bottom: 15px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 1rem;
+  margin: 5px;
+  cursor: pointer;
+  border: 3px solid #ffa500;
+  border-radius: 15px;
+  background-color: #ffeb3b;
+  color: #ff4500;
+  font-weight: bold;
+  transition: transform 0.2s, background-color 0.2s;
+  flex: 1 1 45%;
+  min-width: 120px;
+}
+
+button:hover {
+  transform: scale(1.05);
+  background-color: #ffc107;
+}
+
+input[type="number"], input[type="password"] {
+  padding: 10px;
+  font-size: 1rem;
+  width: 150px;
+  margin-top: 10px;
+  text-align: center;
+  border: 2px solid #ffcc00;
+  border-radius: 10px;
+}
+
+#result {
+  margin-top: 20px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  position: relative;
+  min-height: 50px;
+}
+
+#score {
+  font-size: 1.1rem;
+  margin-top: 10px;
+  color: #ff4500;
+  text-shadow: 1px 1px #ffd700;
+}
+
+#stars {
+  margin-top: 15px;
+  font-size: 2rem;
+  color: gold;
+  min-height: 50px;
+}
+
+.vertical-container, .horizontal-container {
+  font-family: 'Courier New', monospace;
+  font-size: 1.2rem;
+  margin: 15px 0;
+  background-color: #f0ffff;
+  padding: 10px;
+  border-radius: 15px;
+  display: inline-block;
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+.vertical-container { text-align: right; }
+.horizontal-container { display: block; }
+
+.emoji {
+  position: absolute;
+  font-size: 2.5rem;
+  animation: floatUp 1s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { opacity: 1; transform: translateY(0);}
+  100% { opacity: 0; transform: translateY(-60px);}
+}
+
+@media (max-width: 600px) {
+  #quiz-container, #lock-screen {
+    padding: 15px;
+    border-width: 3px;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+  button {
+    font-size: 0.9rem;
+    padding: 8px 15px;
+  }
+  input[type="number"], input[type="password"] {
+    width: 120px;
+    font-size: 0.9rem;
+  }
+  .vertical-container, .horizontal-container {
+    font-size: 1rem;
+    padding: 8px;
+  }
+  #stars {
+    font-size: 1.8rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <h1>أدخل الرقم السري يا زيد 🔒</h1>
+  <input type="password" id="password" placeholder="الرقم السري">
+  <br><br>
+  <button onclick="checkPassword()">دخول</button>
+  <p id="lock-message" style="color:red; font-weight:bold;"></p>
+</div>
+
+<div id="quiz-container">
+<h1>مرحبًا زيد! 🎉 هيا نحل تمارين الرياضيات!</h1>
+<div id="menu">
+<p style="font-size:1.2rem; color:#ff4500;">اختر نوع الكويز:</p>
+<div style="display:flex; flex-wrap:wrap; justify-content:center;">
+<button onclick="startQuiz('smallAdditionH')">جمع صغير (أفقي)</button>
+<button onclick="startQuiz('smallSubtractionH')">طرح صغير (أفقي)</button>
+<button onclick="startQuiz('smallAdditionV')">جمع صغير (عمودي)</button>
+<button onclick="startQuiz('smallSubtractionV')">طرح صغير (عمودي)</button>
+<button onclick="startQuiz('bigAdditionV')">جمع كبير (عمودي)</button>
+<button onclick="startQuiz('bigSubtractionV')">طرح كبير (عمودي)</button>
+<button onclick="startQuiz('bigAdditionH')">جمع كبير (أفقي)</button>
+<button onclick="startQuiz('bigSubtractionH')">طرح كبير (أفقي)</button>
+<button onclick="startQuiz('custom')">عمليات مخصصة (3 أعداد)</button>
+</div>
+</div>
+
+<div id="question-area" style="display:none;">
+<div id="question"></div>
+<input type="number" id="answer" placeholder="أدخل الإجابة">
+<br>
+<button onclick="checkAnswer()">تحقق</button>
+<button onclick="goBackToMenu()">العودة إلى القائمة</button>
+<div id="result"></div>
+<div id="score"></div>
+<div id="stars"></div>
+
+<audio id="correct-sound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="wrong-sound" src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+</div>
+</div>
+
+<script>
+const childName = "زيد";
+const secretCode = "18081988"; 
+
+function checkPassword(){
+  const entered = document.getElementById('password').value;
+  const message = document.getElementById('lock-message');
+  if(entered === secretCode){
+    document.getElementById('lock-screen').style.display = "none";
+    document.getElementById('quiz-container').style.display = "block";
+  } else {
+    message.textContent = "❌ الرقم خاطئ! حاول مرة أخرى يا زيدون القوي!";
+    speak(`الرقم خاطئ يا ${childName}, حاول مرة أخرى يا زيدون القوي!`);
+  }
+}
+
+function generateExamples(type){
+  const arr=[];
+  for(let i=0;i<50;i++){
+    let a,b,n1,n2,n3;
+    switch(type){
+      case 'smallAdditionH': a=Math.floor(Math.random()*50)+1; b=Math.floor(Math.random()*50)+1; arr.push({q:`${a} + ${b}`, a:a+b, style:"horizontal"}); break;
+      case 'smallSubtractionH': a=Math.floor(Math.random()*100)+1; b=Math.floor(Math.random()*a); arr.push({q:`${a} - ${b}`, a:a-b, style:"horizontal"}); break;
+      case 'smallAdditionV': a=Math.floor(Math.random()*50)+1; b=Math.floor(Math.random()*50)+1; arr.push({q:`${a} + ${b}`, a:a+b, style:"vertical"}); break;
+      case 'smallSubtractionV': a=Math.floor(Math.random()*100)+1; b=Math.floor(Math.random()*a); arr.push({q:`${a} - ${b}`, a:a-b, style:"vertical"}); break;
+      case 'bigAdditionV': a=Math.floor(Math.random()*900)+100; b=Math.floor(Math.random()*900)+100; arr.push({q:`${a} + ${b}`, a:a+b, style:"vertical"}); break;
+      case 'bigSubtractionV': a=Math.floor(Math.random()*900)+100; b=Math.floor(Math.random()*a); arr.push({q:`${a} - ${b}`, a:a-b, style:"vertical"}); break;
+      case 'bigAdditionH': a=Math.floor(Math.random()*900)+100; b=Math.floor(Math.random()*900)+100; arr.push({q:`${a} + ${b}`, a:a+b, style:"horizontal"}); break;
+      case 'bigSubtractionH': a=Math.floor(Math.random()*900)+100; b=Math.floor(Math.random()*a); arr.push({q:`${a} - ${b}`, a:a-b, style:"horizontal"}); break;
+      case 'custom': n1=Math.floor(Math.random()*50)+1; n2=Math.floor(Math.random()*50)+1; n3=Math.floor(Math.random()*20)+1; arr.push({q:`${n1} + ${n2} + ${n3}`, a:n1+n2+n3, style:"horizontal"}); break;
+    }
+  }
+  return arr;
+}
+
+let questions=[]; let currentQuestion=0; let score=0;
+
+function startQuiz(type){
+  questions=generateExamples(type); currentQuestion=0; score=0;
+  document.getElementById('menu').style.display='none';
+  document.getElementById('question-area').style.display='block';
+  document.getElementById('score').textContent = `${childName}, نقاطك: ${score}`;
+  document.getElementById('stars').textContent = '';
+  showQuestion();
+}
+
+function showQuestion(){
+  if(currentQuestion<questions.length){
+    const qObj=questions[currentQuestion]; const q=qObj.q; const style=qObj.style;
+    if(style==="horizontal"){
+      if(q.split("+").length === 3){
+        const nums = q.split("+").map(s=>s.trim()); const maxLen = Math.max(...nums.map(n=>n.length));
+        const n1 = nums[0].padStart(maxLen,' '); const n2 = nums[1].padStart(maxLen,' '); const n3 = nums[2].padStart(maxLen,' ');
+        document.getElementById('question').innerHTML = `<pre class="horizontal-container">${n1} + ${n2} + ${n3} = ?</pre>`;
+      } else {
+        const parts = q.split(/([\+\-])/).map(s=>s.trim()); const maxLen = Math.max(parts[0].length, parts[2].length);
+        const top = parts[0].padStart(maxLen,' '); const bottom = parts[2].padStart(maxLen,' '); const op = parts[1];
+        document.getElementById('question').innerHTML = `<pre class="horizontal-container">${top} ${op} ${bottom} = ?</pre>`;
+      }
+    } else {
+      const nums = q.split(/[\+\-]/).map(s=>s.trim()); const operator = q.includes("+") ? "+" : "-";
+      const maxLen = Math.max(nums[0].length, nums[1].length); const top = nums[0].padStart(maxLen,' '); const bottom = operator + nums[1].padStart(maxLen-1,' ');
+      document.getElementById('question').innerHTML = `<pre class="vertical-container">${top}\n${bottom}\n? </pre>`;
+    }
+    document.getElementById('answer').value=''; document.getElementById('result').textContent='';
+  } else {
+    document.getElementById('question-area').innerHTML = `<h2>مبروك ${childName}! 🎉</h2>
+    <p>عدد الإجابات الصحيحة: ${score} من ${questions.length}</p>
+    <div id="stars">${'✨'.repeat(score)}</div>
+    <button onclick="location.reload()">العودة للقائمة</button>`;
+  }
+}
+
+function goBackToMenu(){
+  currentQuestion = 0;
+  score = 0;
+  questions = [];
+  document.getElementById('question-area').style.display = 'none';
+  document.getElementById('menu').style.display = 'block';
+  document.getElementById('result').textContent = '';
+  document.getElementById('score').textContent = '';
+  document.getElementById('stars').textContent = '';
+}
+
+function speak(message){
+  if('speechSynthesis' in window){
+    const utter = new SpeechSynthesisUtterance(message);
+    utter.lang = 'ar-SA';
+    utter.rate = 0.9;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+function checkAnswer(){
+  const userAnswer=parseInt(document.getElementById('answer').value);
+  const correctSound = document.getElementById('correct-sound');
+  const wrongSound = document.getElementById('wrong-sound');
+  const resultDiv = document.getElementById('result');
+  const starsDiv = document.getElementById('stars');
+  
+  if(userAnswer===questions[currentQuestion].a){
+    score++;
+    resultDiv.style.color='green';
+    resultDiv.textContent = `✅ أحسنت يا ${childName}! 🎉`;
+    correctSound.play();
+
+    const clap = new Audio('https://actions.google.com/sounds/v1/human/crowd_applause.ogg');
+    clap.play();
+
+    starsDiv.textContent += '✨';
+    const emoji = document.createElement('span'); 
+    emoji.textContent='🎈'; 
+    emoji.className='emoji';
+    resultDiv.appendChild(emoji);
+
+    speak(`ممتاز يا ${childName}!`);
+  } else{
+    resultDiv.style.color='red';
+    resultDiv.textContent = `❌ إجابة خاطئة، حاول مرة أخرى يا ${childName}!`;
+    wrongSound.play();
+    speak(`خطأ يا ${childName}, حاول مرة أخرى يا زيدون القوي!`);
+  }
+  
+  document.getElementById('score').textContent = `${childName}, نقاطك: ${score}`;
+  currentQuestion++;
+  setTimeout(showQuestion,1500);
+}
+</script>
+
+</body>
+</html>
